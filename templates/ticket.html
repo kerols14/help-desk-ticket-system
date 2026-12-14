@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sla_badge, priority_badge %}
+{% block title %}#{{ t.ticket_id }} {{ t.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('ticket_list') }}">&larr; All tickets</a></p>
+<h1>#{{ t.ticket_id }} {{ t.title }}</h1>
+<p>{{ priority_badge(t.priority) }} {{ sla_badge(t.sla) }} <strong>{{ t.status }}</strong></p>
+
+<div class="two">
+  <section>
+    <dl class="facts">
+      <dt>Requester</dt><dd>{{ t.requester }} ({{ t.department }})</dd>
+      <dt>Category</dt><dd>{{ t.category }}</dd>
+      <dt>Technician</dt><dd>{{ t.technician or 'Not assigned' }}</dd>
+      <dt>Opened</dt><dd>{{ t.created_at|short }}</dd>
+      <dt>Deadline</dt><dd>{{ t.due_at|short }} ({{ t.resolve_hours|int }}h target)</dd>
+      <dt>First response</dt><dd>{{ t.first_response_at|short or '—' }}</dd>
+      {% if t.resolved_at %}<dt>Resolved</dt><dd>{{ t.resolved_at|short }}</dd>{% endif %}
+    </dl>
+    <h2>Problem</h2>
+    <p>{{ t.description }}</p>
+    {% if t.resolution %}<h2>Fix</h2><p>{{ t.resolution }}</p>{% endif %}
+
+    <h2>History</h2>
+    <ol class="history">
+      {% for h in history %}
+      <li><span class="muted">{{ h.created_at|short }} · {{ h.author }}</span><br>{{ h.note }}</li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section>
+    <h2>Work this ticket</h2>
+    <form class="stack panel" method="post" action="{{ url_for('update_ticket', ticket_id=t.ticket_id) }}">
+      <label>Technician
+        <select name="tech_id">
+          <option value="">Not assigned</option>
+          {% for te in technicians %}<option value="{{ te.tech_id }}" {{ 'selected' if t.tech_id == te.tech_id }}>{{ te.full_name }} (tier {{ te.tier }})</option>{% endfor %}
+        </select></label>
+      <label>Status
+        <select name="status">
+          {% for s in statuses %}<option {{ 'selected' if t.status == s }}>{{ s }}</option>{% endfor %}
+        </select></label>
+      <label>Priority
+        <select name="priority_id">
+          {% for p in priorities %}<option value="{{ p.priority_id }}" {{ 'selected' if t.priority_id == p.priority_id }}>{{ p.name }}</option>{% endfor %}
+        </select></label>
+      <label>Note (optional) <textarea name="note" rows="3" placeholder="Called the user, waiting for a callback..."></textarea></label>
+      <label>What fixed it? (needed to resolve) <textarea name="resolution" rows="3">{{ t.resolution or '' }}</textarea></label>
+      <button>Save</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import table %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<p class="muted">Each report is one SQL query in <code>sql/reports.sql</code>. Times are in hours. Download any of them as a CSV to open in Excel.</p>
+<nav class="toc">{% for name, title in titles.items() %}<a href="#{{ name }}">{{ title }}</a>{% endfor %}</nav>
+{% for name, title in titles.items() %}
+<section id="{{ name }}">
+  <h2>{{ title }}</h2>
+  {{ table(results[name]) }}
+  <p><a href="{{ url_for('report_csv', name=name) }}">Download CSV</a></p>
+</section>
+{% endfor %}
+{% endblock %}

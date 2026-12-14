@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sla_badge, priority_badge %}
+{% block title %}Tickets{% endblock %}
+{% block content %}
+<h1>Tickets</h1>
+<form class="filters" method="get">
+  <label>Status
+    <select name="status">
+      <option value="open" {{ 'selected' if status == 'open' }}>All open</option>
+      <option value="all" {{ 'selected' if status == 'all' }}>Everything</option>
+      {% for s in statuses %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label>Technician
+    <select name="tech">
+      <option value="">Anyone</option>
+      <option value="none" {{ 'selected' if filters.tech == 'none' }}>Unassigned</option>
+      {% for te in technicians %}<option value="{{ te.tech_id }}" {{ 'selected' if filters.tech == te.tech_id|string }}>{{ te.full_name }}</option>{% endfor %}
+    </select></label>
+  <label>Priority
+    <select name="priority">
+      <option value="">Any</option>
+      {% for p in priorities %}<option value="{{ p.priority_id }}" {{ 'selected' if filters.priority == p.priority_id|string }}>{{ p.name }}</option>{% endfor %}
+    </select></label>
+  <label>Search <input name="q" value="{{ filters.q or '' }}" placeholder="printer, Maria..."></label>
+  <button>Filter</button>
+</form>
+<p class="muted">{{ tickets|length }} ticket{{ '' if tickets|length == 1 else 's' }}</p>
+<div class="scroll"><table>
+  <thead><tr><th>#</th><th>Title</th><th>Requester</th><th>Category</th><th>Priority</th><th>Technician</th><th>Status</th><th>Opened</th><th>Deadline</th></tr></thead>
+  <tbody>
+  {% for t in tickets %}
+  <tr>
+    <td><a href="{{ url_for('ticket_detail', ticket_id=t.ticket_id) }}">#{{ t.ticket_id }}</a></td>
+    <td><a href="{{ url_for('ticket_detail', ticket_id=t.ticket_id) }}">{{ t.title }}</a></td>
+    <td>{{ t.requester }}</td>
+    <td>{{ t.category }}</td>
+    <td>{{ priority_badge(t.priority) }}</td>
+    <td>{{ t.technician or '—' }}</td>
+    <td>{{ t.status }}</td>
+    <td>{{ t.created_at|short }}</td>
+    <td>{{ sla_badge(t.sla) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

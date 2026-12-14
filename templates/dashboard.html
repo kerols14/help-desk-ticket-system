@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import table, priority_badge %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="cards">
+  <a class="card" href="{{ url_for('ticket_list', status='open') }}"><span class="num">{{ counts.open_tickets or 0 }}</span>Open tickets</a>
+  <a class="card warn" href="{{ url_for('ticket_list', status='open', tech='none') }}"><span class="num">{{ counts.unassigned or 0 }}</span>Waiting to be assigned</a>
+  <a class="card bad" href="#overdue"><span class="num">{{ counts.overdue or 0 }}</span>Past their deadline</a>
+  <a class="card good" href="{{ url_for('ticket_list', status='Resolved') }}"><span class="num">{{ counts.resolved_last_7_days or 0 }}</span>Resolved in the last 7 days</a>
+</div>
+
+<div class="two">
+  <section>
+    <h2>Waiting to be assigned</h2>
+    {% if unassigned %}
+    <ul class="plain">
+      {% for t in unassigned %}
+      <li><a href="{{ url_for('ticket_detail', ticket_id=t.ticket_id) }}">#{{ t.ticket_id }} {{ t.title }}</a>
+        {{ priority_badge(t.priority) }} <span class="muted">{{ t.requester }}, {{ t.created_at|short }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">Every ticket has a technician.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Workload</h2>
+    {{ table(workload) }}
+  </section>
+</div>
+
+<h2 id="overdue">Most overdue</h2>
+{{ table(overdue) }}
+<p><a href="{{ url_for('report_page') }}#overdue_tickets">See all overdue tickets and other reports</a></p>
+{% endblock %}

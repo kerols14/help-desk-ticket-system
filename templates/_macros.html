@@ -1,0 +1,18 @@
+{% macro sla_badge(value) -%}
+<span class="badge sla-{{ value|lower|replace(' ', '-') }}">{{ value }}</span>
+{%- endmacro %}
+{% macro priority_badge(value) -%}
+<span class="badge pri-{{ value|lower }}">{{ value }}</span>
+{%- endmacro %}
+{% macro table(rows) -%}
+{% if rows %}
+<div class="scroll"><table>
+  <thead><tr>{% for col in rows[0].keys() %}<th>{{ col|replace('_', ' ') }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}<tr>{% for col in row.keys() %}
+    <td>{% if col == 'ticket_id' %}<a href="{{ url_for('ticket_detail', ticket_id=row[col]) }}">#{{ row[col] }}</a>{% else %}{{ row[col] if row[col] is not none else '' }}{% endif %}</td>
+  {% endfor %}</tr>{% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="muted">Nothing to show.</p>{% endif %}
+{%- endmacro %}

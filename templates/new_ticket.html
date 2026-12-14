@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}New ticket{% endblock %}
+{% block content %}
+<h1>Submit a ticket</h1>
+<form class="stack" method="post">
+  <label>Who needs help?
+    <select name="requester_id" required>
+      <option value="">Choose a person</option>
+      {% for r in requesters %}<option value="{{ r.requester_id }}" {{ 'selected' if form.requester_id == r.requester_id|string }}>{{ r.full_name }} ({{ r.department }})</option>{% endfor %}
+    </select></label>
+  <label>Category
+    <select name="category_id" required>
+      <option value="">Choose a category</option>
+      {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if form.category_id == c.category_id|string }}>{{ c.name }}</option>{% endfor %}
+    </select></label>
+  <label>Priority
+    <select name="priority_id" required>
+      {% for p in priorities %}<option value="{{ p.priority_id }}" {{ 'selected' if (form.priority_id or '3') == p.priority_id|string }}>{{ p.name }}: respond within {{ p.response_hours|int }}h, fix within {{ p.resolve_hours|int }}h</option>{% endfor %}
+    </select></label>
+  <p class="hint">Critical = a whole team or patient care is stopped. High = one person can't work. Medium = work is slowed down. Low = a request or small annoyance.</p>
+  <label>Short title <input name="title" maxlength="120" required value="{{ form.title or '' }}" placeholder="Printer at front desk won't print"></label>
+  <label>What's happening? <textarea name="description" rows="5" required placeholder="What were you doing, what did you expect, and what happened instead?">{{ form.description or '' }}</textarea></label>
+  <button>Submit ticket</button>
+</form>
+{% endblock %}
