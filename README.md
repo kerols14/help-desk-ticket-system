@@ -124,3 +124,5 @@ tests/test_app.py    automated tests
 - Email the requester when their ticket is updated.
 - Count only business hours toward SLA targets (right now it counts all hours).
 - Connect the reports to Power BI or Excel for charts.
+
+**Topics:** IT support · help desk · ticketing · Python · Flask · SQLite · SQL
